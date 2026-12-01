@@ -333,6 +333,7 @@ export const ru: Record<MessageKey, string> & Record<string, string> = {
   "err.notEnrolledInCourse": "Этот студент не зачислен на курс.",
   "err.gradeSaveFailed": "Не удалось сохранить оценку. Повторите попытку.",
   "err.generic": "Что-то пошло не так. Повторите попытку.",
+  "profile.photoUrl": "Ссылка на фото",
   "profile.title": "Профиль студента",
   "profile.editTitle": "Ваши данные",
   "profile.identityManaged": "Имя, адрес электронной почты и группа задаются школой. Для исправления обратитесь к администратору.",

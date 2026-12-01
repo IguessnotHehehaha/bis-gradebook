@@ -234,7 +234,7 @@ export function getAdminStudents(userId: string, filters: { search: string; grou
     const students = await tx.student.findMany({
       where, skip: pagination.skip, take: pagination.take,
       orderBy: [{ fullName: "asc" }, { studentId: "asc" }],
-      select: { studentId: true, fullName: true, email: true, group: { select: { groupName: true } } },
+      select: { studentId: true, fullName: true, email: true, photoUrl: true, group: { select: { groupName: true } } },
     });
     return { pagination, students, groups, courses };
   });
@@ -255,14 +255,14 @@ export function getStudentProfile(userId: string, studentId: number) {
 }
 
 export async function updateManagedStudentProfile(userId: string, studentId: number, input: {
-  phone: string | null; address: string | null;
+  photoUrl: string | null; phone: string | null; address: string | null;
   dateOfBirth: Date | null; emergencyContact: string | null; notes: string | null;
 }) {
   return withUser(userId, (tx) => tx.student.update({ where: { studentId }, data: input }));
 }
 
 export async function updateStudentOwnedProfile(userId: string, studentId: number, input: {
-  phone: string | null; address: string | null;
+  photoUrl: string | null; phone: string | null; address: string | null;
   dateOfBirth: Date | null; emergencyContact: string | null; notes: string | null;
 }) {
   return withUser(userId, (tx) => tx.student.update({ where: { studentId }, data: input }));

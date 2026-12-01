@@ -140,11 +140,18 @@ export async function updateStudentProfileAction(formData: FormData) {
     return value || null;
   };
   try {
+    const rawUrl = get("photoUrl", 2048);
+    let photoUrl: string | null = null;
+    if (rawUrl) {
+      const url = new URL(rawUrl);
+      if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("invalid");
+      photoUrl = url.toString();
+    }
     const rawDate = required(formData, "dateOfBirth");
     const dateOfBirth = rawDate ? new Date(`${rawDate}T00:00:00.000Z`) : null;
     if (dateOfBirth && (!Number.isFinite(dateOfBirth.getTime()) || dateOfBirth.toISOString().slice(0, 10) !== rawDate)) throw new Error("invalid");
     await updateManagedStudentProfile(user.id, studentId, {
-      phone: get("phone", 40), address: get("address", 500), dateOfBirth,
+      photoUrl, phone: get("phone", 40), address: get("address", 500), dateOfBirth,
       emergencyContact: get("emergencyContact", 200), notes: get("notes", 2000),
     });
   } catch {

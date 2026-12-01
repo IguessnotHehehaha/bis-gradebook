@@ -14,7 +14,7 @@ export default async function StudentProfilePage({ searchParams }: { searchParam
   return <main className="page stack">
     <p><Link href="/student">← {t("nav.grades")}</Link></p>
     <header className="row gap-4 items-center">
-      <div aria-hidden="true" className="profile-initial">{student.fullName.slice(0, 1).toUpperCase()}</div>
+      {student.photoUrl ? <img src={student.photoUrl} alt={student.fullName} className="profile-initial object-cover" /> : <div aria-hidden="true" className="profile-initial">{student.fullName.slice(0, 1).toUpperCase()}</div>}
       <div><h1>{t("profile.title")}</h1><p className="muted">{student.fullName} · {student.email} · {student.group.groupName}</p></div>
     </header>
     {query.status === "saved" && <p className="success" role="status">{t("profile.saved")}</p>}
@@ -23,6 +23,7 @@ export default async function StudentProfilePage({ searchParams }: { searchParam
       <h2>{t("profile.editTitle")}</h2>
       <p className="muted">{t("profile.identityManaged")}</p>
       <div className="grid gap-4 sm:grid-cols-2">
+        <label>{t("profile.photoUrl")}<input name="photoUrl" type="url" maxLength={2048} defaultValue={student.photoUrl ?? ""} placeholder="https://…" /></label>
         <label>{t("profile.phone")}<input name="phone" type="tel" maxLength={40} defaultValue={student.phone ?? ""} /></label>
         <label>{t("profile.dateOfBirth")}<input name="dateOfBirth" type="date" max={new Date().toISOString().slice(0, 10)} defaultValue={birthDate} /></label>
         <label>{t("profile.emergencyContact")}<input name="emergencyContact" maxLength={200} defaultValue={student.emergencyContact ?? ""} /></label>

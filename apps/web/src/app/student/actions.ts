@@ -25,13 +25,20 @@ export async function updateOwnStudentProfileAction(formData: FormData) {
     return text || null;
   };
   try {
+    const rawUrl = value("photoUrl", 2048);
+    let photoUrl: string | null = null;
+    if (rawUrl) {
+      const url = new URL(rawUrl);
+      if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("invalid photo URL");
+      photoUrl = url.toString();
+    }
     const rawDate = String(formData.get("dateOfBirth") ?? "").trim();
     const dateOfBirth = rawDate ? new Date(`${rawDate}T00:00:00.000Z`) : null;
     if (dateOfBirth && (!Number.isFinite(dateOfBirth.getTime()) || dateOfBirth.toISOString().slice(0, 10) !== rawDate || dateOfBirth > new Date())) {
       throw new Error("invalid date of birth");
     }
     await updateStudentOwnedProfile(user.id, user.studentId, {
-      phone: value("phone", 40), address: value("address", 500), dateOfBirth,
+      photoUrl, phone: value("phone", 40), address: value("address", 500), dateOfBirth,
       emergencyContact: value("emergencyContact", 200), notes: value("notes", 2000),
     });
   } catch {
