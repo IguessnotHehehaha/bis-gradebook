@@ -1,5 +1,6 @@
 "use client";
 
+import { Table } from "@/components/ui/table";
 import { PASS_MARK, average, isLow } from "@gradebook/shared/scoring";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useToast } from "@/components/Toaster";
@@ -226,8 +227,7 @@ export function GradeGrid({ courseId, students, assessments, scores: initial }: 
         </label>
       </div>
 
-      <div className="table-wrap card">
-        <table className="gradegrid">
+      <Table className="gradegrid" containerClassName="card">
           <thead>
             <tr>
               <th>{t("grid.student")}</th>
@@ -282,8 +282,7 @@ export function GradeGrid({ courseId, students, assessments, scores: initial }: 
               </tr>
             </tfoot>
           )}
-        </table>
-      </div>
+        </Table>
 
       <form onSubmit={addColumn} className="addcol">
         <label>

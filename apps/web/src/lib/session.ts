@@ -15,6 +15,12 @@ export interface SessionUser extends Actor {
   locale: Locale;
 }
 
+type SessionProfile = Omit<SessionUser, "role" | "theme" | "locale"> & {
+  role: Uppercase<Role>;
+  theme: Uppercase<Theme>;
+  locale: Uppercase<Locale>;
+};
+
 /** The id of the signed-in login (Supabase Auth user), or null. */
 export const getAuthUserId = cache(async (): Promise<string | null> => {
   if (devFakeAuth()) {
@@ -33,22 +39,19 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const id = await getAuthUserId();
   if (!id) return null;
   // Trusted lookup (bypasses row level security) just to learn who this login is.
-  const u = await prisma.appUser.findUnique({
-    where: { id },
-    select: {
-      id: true, email: true, role: true, studentId: true, teacherId: true, theme: true, locale: true,
-      student: { select: { fullName: true } },
-      teacher: { select: { fullName: true } },
-    },
-  });
+  const [u] = await prisma.$queryRaw<SessionProfile[]>`
+    SELECT u.id, u.email, u.role, u.theme, u.locale,
+           u.student_id AS "studentId", u.teacher_id AS "teacherId",
+           COALESCE(s.full_name, t.full_name) AS "displayName"
+    FROM app_users u
+    LEFT JOIN students s ON s.student_id = u.student_id
+    LEFT JOIN teachers t ON t.teacher_id = u.teacher_id
+    WHERE u.id = ${id}::uuid
+  `;
   if (!u) return null;
   return {
-    id: u.id,
-    email: u.email,
+    ...u,
     role: u.role.toLowerCase() as Role,
-    studentId: u.studentId,
-    teacherId: u.teacherId,
-    displayName: u.student?.fullName ?? u.teacher?.fullName ?? null,
     theme: u.theme.toLowerCase() as Theme,
     locale: u.locale.toLowerCase() as Locale,
   };

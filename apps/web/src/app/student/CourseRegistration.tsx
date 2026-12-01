@@ -1,3 +1,4 @@
+import { Table } from "@/components/ui/table";
 import {
   getAttestations,
   getStudentCourseCatalogue,
@@ -57,8 +58,7 @@ export async function CourseRegistration({
             {t("feature.noCourses")}
           </p>
         ) : (
-          <div className="table-wrap">
-            <table>
+          <Table>
               <thead>
                 <tr>
                   <th>
@@ -110,8 +110,7 @@ export async function CourseRegistration({
                   </tr>
                 ))}
               </tbody>
-            </table>
-          </div>
+            </Table>
         )}
       </section>
 
@@ -124,8 +123,7 @@ export async function CourseRegistration({
             {t("feature.noEnrollments")}
           </p>
         ) : (
-          <div className="table-wrap">
-            <table>
+          <Table>
               <thead>
                 <tr>
                   <th>
@@ -187,8 +185,7 @@ export async function CourseRegistration({
                   );
                 })}
               </tbody>
-            </table>
-          </div>
+            </Table>
         )}
       </section>
     </>

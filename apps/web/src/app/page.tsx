@@ -1,3 +1,5 @@
+import { ArrowUpRight, BookOpen } from "lucide-react";
+import { workspaceIcons } from "@/components/workspace-icons";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getT } from "@/lib/i18n/server";
@@ -17,15 +19,23 @@ export default async function Home() {
         <h1>{t("home.welcome", { name: user.displayName ?? t("role.administrator") })}</h1>
         <p className="muted">{t("home.subtitle")}</p>
       </div>
-      <div className="cards">
-        {items.map((item) => (
-          <Link key={item.href} href={item.href} className="card course-card">
-            <h2>{t(item.label)}</h2>
-            <p className="muted">{t(item.description)}</p>
-            <p className="open-link">{t("home.open")}</p>
-          </Link>
-        ))}
-      </div>
+      <ul className="workspace-list" aria-label={t("nav.label")}>
+        {items.map((item) => {
+          const Icon = workspaceIcons[item.href as keyof typeof workspaceIcons] ?? BookOpen;
+          return (
+            <li key={item.href}>
+              <Link href={item.href}>
+                <Icon size={22} aria-hidden="true" />
+                <div>
+                  <h2>{t(item.label)}</h2>
+                  <p className="muted">{t(item.description)}</p>
+                </div>
+                <ArrowUpRight className="workspace-arrow" size={19} aria-hidden="true" />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </main>
   );
 }

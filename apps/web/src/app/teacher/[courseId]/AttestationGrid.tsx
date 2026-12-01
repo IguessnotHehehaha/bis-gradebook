@@ -1,5 +1,6 @@
 "use client";
 
+import { Table } from "@/components/ui/table";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { AttestationSummary } from "@gradebook/db";
@@ -101,7 +102,7 @@ export function AttestationGrid({ courseId, students, initial }: {
         {saving ? t("feature.saving") : changes.length ? t("att.saveChanges", { n: changes.length }) : t("att.noChanges")}
       </button>
     </div>
-    <div className="table-wrap"><table>
+    <Table>
       <thead><tr>
         <th>{t("grid.student")}</th>
         {components.map((c) => <th key={c.number} className="num">{t(c.label)}<span className="muted small block">0–{courseComponentMax(c.number)}</span></th>)}
@@ -124,6 +125,6 @@ export function AttestationGrid({ courseId, students, initial }: {
           <td className="num avgcell">{total ?? "—"}</td>
         </tr>;
       })}{students.length === 0 && <tr><td colSpan={6}>{t("grid.noEnrolled")}</td></tr>}</tbody>
-    </table></div>
+    </Table>
   </form>;
 }

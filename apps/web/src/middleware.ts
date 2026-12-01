@@ -30,8 +30,10 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  const { data } = await supabase.auth.getClaims();
-  if (!data?.claims.sub && !isLogin) {
+  // Refresh the cookie here. Pages and actions verify the token in getAuthUserId
+  // before using any identity, role, or application data.
+  const { data } = await supabase.auth.getSession();
+  if (!data.session && !isLogin) {
     const redirect = toLogin();
     for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
     return redirect;

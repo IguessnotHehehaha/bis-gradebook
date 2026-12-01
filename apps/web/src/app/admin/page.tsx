@@ -1,3 +1,6 @@
+import { Table } from "@/components/ui/table";
+import { UnderlineNav } from "@/components/ui/underline-nav";
+import { EmptyState } from "@/components/ui/empty-state";
 import Form from "next/form";
 import Link from "next/link";
 import { getAdminAccounts, getAdminCounts, getAdminCourses, getAdminGrades, getAdminStudents } from "@gradebook/db";
@@ -48,19 +51,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     <main className="page stack">
       <header className="grid gap-3">
         <h1>{t("admin.title")}</h1>
-        <nav className="flex flex-wrap gap-1" aria-label={t("admin.sections")}>
-          {views.map((item) => (
-            <Link
-              key={item}
-              href={item === "overview" ? "/admin" : `/admin?view=${item}`}
-              prefetch={false}
-              aria-current={view === item ? "page" : undefined}
-              className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold text-muted-foreground no-underline hover:bg-muted aria-[current=page]:bg-muted aria-[current=page]:text-foreground"
-            >
-              {t(`admin.section.${item}`)}
-            </Link>
-          ))}
-        </nav>
+        <UnderlineNav label={t("admin.sections")} items={views.map((item) => ({
+          href: item === "overview" ? "/admin" : `/admin?view=${item}`,
+          label: t(`admin.section.${item}`),
+          current: view === item,
+        }))} />
       </header>
 
       {message && <p className={message.good ? "success" : "error"} role="status">
@@ -72,11 +67,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 }
 
 function AdminView({ view, userId, params, page }: { view: View; userId: string; params: Search; page: number }) {
+  const pageSize = idOf(params.pageSize);
   switch (view) {
-    case "students": return <StudentsView userId={userId} params={params} page={page} />;
+    case "students": return <StudentsView userId={userId} params={params} page={page} pageSize={pageSize} />;
     case "courses": return <CoursesView userId={userId} />;
-    case "grades": return <GradesView userId={userId} page={page} studentId={idOf(params.studentId)} />;
-    case "accounts": return <AccountsView userId={userId} page={page} />;
+    case "grades": return <GradesView userId={userId} page={page} pageSize={pageSize} studentId={idOf(params.studentId)} />;
+    case "accounts": return <AccountsView userId={userId} page={page} pageSize={pageSize} />;
     case "overview": return <Overview userId={userId} />;
   }
 }
@@ -86,11 +82,11 @@ async function Overview({ userId }: { userId: string }) {
   return (
     <section className="card grid gap-4">
       <h2>{t("admin.section.overview")}</h2>
-      <dl className="m-0 grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-5">
+      <dl className="metrics">
         {(["students", "teachers", "courses", "enrollments", "grades"] as const).map((name) => (
           <div key={name}>
             <dt className="muted small">{t(`admin.tile.${name}`)}</dt>
-            <dd className="m-0 text-2xl font-semibold tabular-nums">{counts[name]}</dd>
+            <dd className="metric-value">{counts[name]}</dd>
           </div>
         ))}
       </dl>
@@ -98,11 +94,11 @@ async function Overview({ userId }: { userId: string }) {
   );
 }
 
-async function StudentsView({ userId, params, page }: { userId: string; params: Search; page: number }) {
+async function StudentsView({ userId, params, page, pageSize }: { userId: string; params: Search; page: number; pageSize?: number }) {
   const search = first(params.q)?.trim().slice(0, 100) ?? "";
   const groupId = idOf(params.group);
   const courseId = idOf(params.course);
-  const [data, { t }] = await Promise.all([getAdminStudents(userId, { search, groupId, courseId, page }), getT()]);
+  const [data, { t }] = await Promise.all([getAdminStudents(userId, { search, groupId, courseId, page, pageSize }), getT()]);
   const filters = new URLSearchParams({ view: "students" });
   if (search) filters.set("q", search);
   if (groupId) filters.set("group", String(groupId));
@@ -113,6 +109,7 @@ async function StudentsView({ userId, params, page }: { userId: string; params: 
         <h2>{t("admin.students.title")}</h2>
         <Form key={filters.toString()} action="/admin" prefetch={false} className="grid grid-cols-2 items-end gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.75fr)_minmax(0,1fr)_auto]">
           <input type="hidden" name="view" value="students" />
+          <input type="hidden" name="pageSize" value={data.pagination.pageSize} />
           <label className="col-span-2 sm:col-span-1">{t("admin.filters.search")}<input name="q" type="search" maxLength={100} placeholder={t("admin.students.searchPlaceholder")} defaultValue={search} /></label>
           <label className="min-w-0">{t("admin.filters.group")}
             <select name="group" defaultValue={groupId ?? ""}>
@@ -128,13 +125,12 @@ async function StudentsView({ userId, params, page }: { userId: string; params: 
           </label>
           <div className="row col-span-2 sm:col-span-1">
             <button className="primary">{t("admin.filters.apply")}</button>
-            {(search || groupId || courseId) && <Link href="/admin?view=students">{t("admin.filters.reset")}</Link>}
+            {(search || groupId || courseId) && <Link href={`/admin?view=students&pageSize=${data.pagination.pageSize}`}>{t("admin.filters.reset")}</Link>}
           </div>
         </Form>
         <p className="muted small">{t("admin.list.total", { total: data.pagination.total })}</p>
         {data.students.length ? (
-          <div className="table-wrap">
-            <table>
+          <Table>
               <thead><tr><th className="hidden sm:table-cell">{t("admin.students.id")}</th><th>{t("admin.students.name")}</th><th className="hidden sm:table-cell">{t("admin.students.email")}</th><th>{t("admin.students.group")}</th><th>{t("admin.section.grades")}</th></tr></thead>
               <tbody>{data.students.map((student) => (
                 <tr key={student.studentId}>
@@ -148,9 +144,8 @@ async function StudentsView({ userId, params, page }: { userId: string; params: 
                   <td><Link href={`/admin?view=grades&studentId=${student.studentId}`} prefetch={false}>{t("admin.students.viewGrades")}</Link></td>
                 </tr>
               ))}</tbody>
-            </table>
-          </div>
-        ) : <p className="muted">{t("admin.filters.empty")}</p>}
+            </Table>
+        ) : <EmptyState>{t("admin.filters.empty")}</EmptyState>}
         <AdminPagination {...data.pagination} href={filters.toString()} />
       </section>
       <section className="card stack">
@@ -174,7 +169,7 @@ async function CoursesView({ userId }: { userId: string }) {
     <>
       <section className="card stack">
         <h2>{t("admin.courses.title")}</h2>
-        <div className="table-wrap"><table>
+        <Table>
           <thead>
             <tr><th>{t("admin.courses.course")}</th><th>{t("admin.courses.teacher")}</th><th className="num">{t("admin.courses.students")}</th></tr>
           </thead>
@@ -187,7 +182,7 @@ async function CoursesView({ userId }: { userId: string }) {
               </tr>
             ))}
           </tbody>
-        </table></div>
+        </Table>
       </section>
       <section className="card stack">
         <h2>{t("admin.enroll.title")}</h2>
@@ -229,35 +224,33 @@ async function CoursesView({ userId }: { userId: string }) {
   );
 }
 
-async function GradesView({ userId, page, studentId }: { userId: string; page: number; studentId?: number }) {
-  const [data, { t }] = await Promise.all([getAdminGrades(userId, page, studentId), getT()]);
+async function GradesView({ userId, page, studentId, pageSize }: { userId: string; page: number; studentId?: number; pageSize?: number }) {
+  const [data, { t }] = await Promise.all([getAdminGrades(userId, page, studentId, pageSize), getT()]);
   const href = studentId === undefined ? "view=grades" : `view=grades&studentId=${studentId}`;
   return (
       <section id="grades" className="card stack">
         <div className="row between flex-wrap">
           <h2>{t(studentId === undefined ? "admin.grades.title" : "admin.grades.studentTitle")}</h2>
-          {studentId !== undefined && <Link href="/admin?view=grades">{t("admin.filters.allStudents")}</Link>}
+          {studentId !== undefined && <Link href={`/admin?view=grades&pageSize=${data.pagination.pageSize}`}>{t("admin.filters.allStudents")}</Link>}
         </div>
         <p className="muted small">{t("admin.list.total", { total: data.pagination.total })}</p>
-        <div className="table-wrap">
-          <table>
+        <Table>
             <thead><tr><th>{t("admin.grades.student")}</th><th>{t("admin.grades.course")}</th><th>{t("admin.grades.assessment")}</th><th className="num">{t("admin.grades.score")}</th><th>{t("admin.grades.date")}</th></tr></thead>
             <tbody>{data.grades.map((g) => <tr key={g.gradeId}><td>{g.studentName}</td><td>{g.courseName}</td><td>{g.assessmentName}</td><td className="num">{g.score}</td><td>{g.gradeDate}</td></tr>)}</tbody>
-          </table>
-          {data.grades.length === 0 && <p className="muted">{t("admin.grades.empty")}</p>}
-        </div>
+        </Table>
+        {data.grades.length === 0 && <EmptyState>{t("admin.grades.empty")}</EmptyState>}
         <AdminPagination {...data.pagination} href={href} />
       </section>
   );
 }
 
-async function AccountsView({ userId, page }: { userId: string; page: number }) {
-  const [data, { t }] = await Promise.all([getAdminAccounts(userId, page), getT()]);
+async function AccountsView({ userId, page, pageSize }: { userId: string; page: number; pageSize?: number }) {
+  const [data, { t }] = await Promise.all([getAdminAccounts(userId, page, pageSize), getT()]);
   return (
     <>
       <section className="card stack">
         <h2>{t("admin.people.title")}</h2>
-        <div className="table-wrap"><table>
+        <Table>
           <thead>
             <tr><th>{t("admin.people.name")}</th><th>{t("admin.people.email")}</th><th>{t("admin.people.role")}</th><th>{t("admin.people.action")}</th></tr>
           </thead>
@@ -271,7 +264,7 @@ async function AccountsView({ userId, page }: { userId: string; page: number }) 
               </tr>
             ))}
           </tbody>
-        </table></div>
+        </Table>
         <AdminPagination {...data.pagination} href="view=accounts" />
       </section>
       <section className="card stack">

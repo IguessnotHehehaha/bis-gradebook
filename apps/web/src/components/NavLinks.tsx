@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BookOpen } from "lucide-react";
+import { workspaceIcons } from "./workspace-icons";
 
 export interface NavLink {
   href: string;
   label: string;
 }
 
-/** The page links in the header; the page you are on is highlighted. */
+/** Menu structure adapted from React Components “Sidebar” (shadcn/ui, MIT). */
 export function NavLinks({ links, label }: { links: NavLink[]; label: string }) {
   const pathname = usePathname();
   const matches = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/"));
@@ -17,11 +19,15 @@ export function NavLinks({ links, label }: { links: NavLink[]; label: string }) 
   const isActive = (href: string) => href === best;
   return (
     <nav className="nav" aria-label={label}>
-      {links.map((l) => (
-        <Link key={l.href} href={l.href} aria-current={isActive(l.href) ? "page" : undefined}>
-          {l.label}
-        </Link>
-      ))}
+      {links.map((link) => {
+        const Icon = workspaceIcons[link.href as keyof typeof workspaceIcons] ?? BookOpen;
+        return (
+          <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? "page" : undefined}>
+            <Icon size={17} aria-hidden="true" />
+            {link.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

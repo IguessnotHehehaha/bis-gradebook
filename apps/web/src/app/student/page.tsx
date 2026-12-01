@@ -1,3 +1,5 @@
+import { Table } from "@/components/ui/table";
+import { EmptyState } from "@/components/ui/empty-state";
 import { getStudentGrades, type StudentGradeRow } from "@gradebook/db";
 import { PASS_MARK, average, isLow } from "@gradebook/shared";
 import { getT } from "@/lib/i18n/server";
@@ -39,7 +41,7 @@ export default async function StudentPage() {
     return (
       <main className="page stack">
         <h1>{t("student.title")}</h1>
-        <p className="card muted">{t("student.empty")}</p>
+        <EmptyState>{t("student.empty")}</EmptyState>
       </main>
     );
   }
@@ -78,8 +80,7 @@ export default async function StudentPage() {
 
       <section className="card stack" aria-labelledby="overall-h">
         <h2 id="overall-h">{t("student.summary.title")}</h2>
-        <div className="table-wrap">
-          <table>
+        <Table>
             <thead>
               <tr>
                 <th>{t("student.summary.subject")}</th>
@@ -123,8 +124,7 @@ export default async function StudentPage() {
                 <td />
               </tr>
             </tfoot>
-          </table>
-        </div>
+          </Table>
       </section>
 
       <h2 className="section-title">{t("student.bySubject")}</h2>
@@ -142,8 +142,7 @@ export default async function StudentPage() {
             </p>
           </div>
           <div className="course-body">
-            <div className="table-wrap">
-              <table>
+            <Table>
                 <thead>
                   <tr>
                     <th>{t("student.assessment")}</th>
@@ -163,8 +162,7 @@ export default async function StudentPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
-            </div>
+              </Table>
             <ScoreChart
               courseName={list[0].courseName}
               points={list.map((r) => ({ label: r.assessmentName, date: r.gradeDate, score: r.score }))}

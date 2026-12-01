@@ -16,7 +16,7 @@ export default async function StudentProfilePage({ params, searchParams }: { par
   return <main className="page stack">
     <p><Link href="/admin?view=students">← {t("admin.section.students")}</Link></p>
     <header className="row gap-4 items-center">
-      <div aria-hidden="true" className="grid h-24 w-24 place-items-center rounded-full bg-muted text-3xl font-semibold">{student.fullName.slice(0, 1).toUpperCase()}</div>
+      <div aria-hidden="true" className="profile-initial">{student.fullName.slice(0, 1).toUpperCase()}</div>
       <div><h1>{student.fullName}</h1><p className="muted">{student.email} · {student.group.groupName} · ID {student.studentId}</p></div>
     </header>
     {query.status === "saved" && <p className="success" role="status">{t("profile.saved")}</p>}

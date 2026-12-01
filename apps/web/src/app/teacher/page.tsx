@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/empty-state";
 import { getTeacherCourses } from "@gradebook/db";
 import { PASS_MARK } from "@gradebook/shared";
 import Link from "next/link";
@@ -32,7 +33,7 @@ export default async function TeacherHome() {
         </div>
       )}
 
-      {courses.length === 0 && <p className="card">{t("teacher.none")}</p>}
+      {courses.length === 0 && <EmptyState>{t("teacher.none")}</EmptyState>}
       <div className="cards">
         {courses.map((c) => (
           <Link key={c.courseId} href={`/teacher/${c.courseId}`} className="card course-card">

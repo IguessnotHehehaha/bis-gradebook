@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { UnderlineNav } from "./ui/underline-nav";
 import { usePathname } from "next/navigation";
 import { useT } from "@/lib/i18n/client";
 
@@ -14,11 +14,8 @@ export function CourseTabs({ courseId }: { courseId: number }) {
     { href: `${base}/grades`, label: t("course.tab.grades") },
     { href: `${base}/attestations`, label: t("course.tab.attestations") },
   ];
-  return (
-    <nav className="tabs" aria-label={t("course.tab.label")}>
-      {tabs.map((tab) => (
-        <Link key={tab.href} href={tab.href} aria-current={pathname === tab.href ? "page" : undefined}>{tab.label}</Link>
-      ))}
-    </nav>
-  );
+  return <UnderlineNav label={t("course.tab.label")} items={tabs.map((tab) => ({
+    ...tab,
+    current: pathname === tab.href,
+  }))} />;
 }

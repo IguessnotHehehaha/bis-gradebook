@@ -29,3 +29,11 @@ export function createSupabaseAdminClient() {
   if (!key) throw new Error("Set SUPABASE_SERVICE_ROLE_KEY to manage Supabase accounts.");
   return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
 }
+
+/** Keep recovery credentials entirely inside the password-reset action. */
+export function createSupabaseRecoveryClient() {
+  const { url, key } = supabaseEnv();
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}

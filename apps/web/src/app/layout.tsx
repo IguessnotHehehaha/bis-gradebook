@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { BookOpen, LogOut } from "lucide-react";
 import { signOut } from "./login/actions";
 import { NavLinks } from "@/components/NavLinks";
 import { PreferenceControls } from "@/components/PreferenceControls";
@@ -39,27 +40,36 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <I18nProvider locale={locale}>
           <ToastProvider>
-          <Suspense fallback={null}><StatusToast /></Suspense>
-          <header className="topbar">
-            <Link href={user ? "/" : "/login"} className="brand">
-              {t("app.name")}
-            </Link>
-            {user && <NavLinks links={links} label={t("nav.label")} />}
-            <div className="who">
-              <PreferenceControls />
-              {user && (
-                <>
-                  <span className="who-name">
-                    {user.displayName ?? t("role.administrator")} <span className="badge">{t(`role.${user.role}`)}</span>
-                  </span>
-                  <form action={signOut} className="signout">
-                    <button className="link">{t("nav.signOut")}</button>
-                  </form>
-                </>
-              )}
+            <Suspense fallback={null}><StatusToast /></Suspense>
+            <div className={user ? "app-frame" : "guest-frame"}>
+              <Link href={user ? "/" : "/login"} className="brand">
+                <BookOpen size={23} strokeWidth={2} aria-hidden="true" />
+                <span>{t("app.name")}</span>
+              </Link>
+              {user && <NavLinks links={links} label={t("nav.label")} />}
+              <header className="topbar">
+                <PreferenceControls />
+                {user && (
+                  <>
+                    <div className="account">
+                      <span className="account-initial" aria-hidden="true">
+                        {(user.displayName ?? t("role.administrator")).slice(0, 1).toUpperCase()}
+                      </span>
+                      <span className="who-name">
+                        <strong>{user.displayName ?? t("role.administrator")}</strong>
+                        <small>{t(`role.${user.role}`)}</small>
+                      </span>
+                    </div>
+                    <form action={signOut} className="signout">
+                      <button className="icon-btn" aria-label={t("nav.signOut")} title={t("nav.signOut")}>
+                        <LogOut size={17} aria-hidden="true" />
+                      </button>
+                    </form>
+                  </>
+                )}
+              </header>
+              <div className={user ? "app-sheet" : "guest-content"}>{children}</div>
             </div>
-          </header>
-          {children}
           </ToastProvider>
         </I18nProvider>
       </body>

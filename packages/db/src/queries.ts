@@ -22,23 +22,19 @@ export interface StudentGradeRow {
 }
 
 export async function getStudentGrades(userId: string, studentId: number): Promise<StudentGradeRow[]> {
-  return withUser(userId, async (tx) => {
-    const rows = await tx.grade.findMany({
-      where: { studentId },
-      include: { assessment: true, enrollment: { include: { course: { include: { teacher: true } } } } },
-      orderBy: [{ courseId: "asc" }, { gradeId: "asc" }],
-    });
-    return rows.map((g) => ({
-      gradeId: g.gradeId,
-      courseId: g.courseId,
-      courseName: g.enrollment.course.courseName,
-      semester: g.enrollment.course.semester,
-      teacherName: g.enrollment.course.teacher.fullName,
-      assessmentName: g.assessment.assessmentName,
-      score: g.score.toNumber(),
-      gradeDate: iso(g.gradeDate),
-    }));
-  });
+  return withUser(userId, (tx) => tx.$queryRaw<StudentGradeRow[]>`
+    SELECT g.grade_id AS "gradeId", g.course_id AS "courseId",
+           c.course_name AS "courseName", c.semester, t.full_name AS "teacherName",
+           a.assessment_name AS "assessmentName", g.score::double precision AS score,
+           to_char(g.grade_date, 'YYYY-MM-DD') AS "gradeDate"
+    FROM grades g
+    JOIN assessments a ON (a.assessment_id, a.course_id) = (g.assessment_id, g.course_id)
+    JOIN enrollments e ON (e.student_id, e.course_id) = (g.student_id, g.course_id)
+    JOIN courses c ON c.course_id = e.course_id
+    JOIN teachers t ON t.teacher_id = c.teacher_id
+    WHERE g.student_id = ${studentId}
+    ORDER BY g.course_id, g.grade_id
+  `);
 }
 
 // ---------- Teacher ----------
@@ -181,18 +177,31 @@ export async function saveGradeScore(
 
 // ---------- Admin ----------
 
-function adminPage(total: number, requested: number, size: number) {
+const adminPageSizes: readonly number[] = [10, 15, 25, 50, 100];
+
+function adminPage(total: number, requested: number, defaultSize: number, requestedSize?: number) {
+  const size = requestedSize !== undefined && adminPageSizes.includes(requestedSize) ? requestedSize : defaultSize;
   const pageCount = Math.max(1, Math.ceil(total / size));
   const page = Number.isSafeInteger(requested) ? Math.min(pageCount, Math.max(1, requested)) : 1;
-  return { total, page, pageCount, skip: (page - 1) * size, take: size };
+  return { total, page, pageCount, pageSize: size, pageSizes: adminPageSizes, skip: (page - 1) * size, take: size };
 }
 
 export function getAdminCounts(userId: string) {
   return withUser(userId, async (tx) => {
-    const [students, teachers, courses, enrollments, grades] = await Promise.all([
-      tx.student.count(), tx.teacher.count(), tx.course.count(), tx.enrollment.count(), tx.grade.count(),
-    ]);
-    return { students, teachers, courses, enrollments, grades };
+    const [counts] = await tx.$queryRaw<{
+      students: number;
+      teachers: number;
+      courses: number;
+      enrollments: number;
+      grades: number;
+    }[]>`
+      SELECT (SELECT count(*)::integer FROM students) AS students,
+             (SELECT count(*)::integer FROM teachers) AS teachers,
+             (SELECT count(*)::integer FROM courses) AS courses,
+             (SELECT count(*)::integer FROM enrollments) AS enrollments,
+             (SELECT count(*)::integer FROM grades) AS grades
+    `;
+    return counts;
   });
 }
 
@@ -202,7 +211,7 @@ const courseOptions = {
   orderBy: [{ courseName: "asc" }, { courseId: "asc" }],
 } satisfies Prisma.CourseFindManyArgs;
 
-export function getAdminStudents(userId: string, filters: { search: string; groupId?: number; courseId?: number; page: number }) {
+export function getAdminStudents(userId: string, filters: { search: string; groupId?: number; courseId?: number; page: number; pageSize?: number }) {
   const search = filters.search.replace(/[\\%_]/g, "\\$&");
   const numericId = /^\d+$/.test(filters.search) ? Number(filters.search) : 0;
   const matches: Prisma.StudentWhereInput[] = search ? [
@@ -221,7 +230,7 @@ export function getAdminStudents(userId: string, filters: { search: string; grou
       tx.studentGroup.findMany(groupOptions),
       tx.course.findMany(courseOptions),
     ]);
-    const pagination = adminPage(total, filters.page, 15);
+    const pagination = adminPage(total, filters.page, 15, filters.pageSize);
     const students = await tx.student.findMany({
       where, skip: pagination.skip, take: pagination.take,
       orderBy: [{ fullName: "asc" }, { studentId: "asc" }],
@@ -273,11 +282,11 @@ export function getAdminCourses(userId: string) {
   });
 }
 
-export function getAdminGrades(userId: string, requested: number, studentId?: number) {
+export function getAdminGrades(userId: string, requested: number, studentId?: number, pageSize?: number) {
   const where = { studentId };
   return withUser(userId, async (tx) => {
     const total = await tx.grade.count({ where });
-    const pagination = adminPage(total, requested, 50);
+    const pagination = adminPage(total, requested, 50, pageSize);
     const rows = await tx.grade.findMany({
       where, skip: pagination.skip, take: pagination.take,
       orderBy: [{ courseId: "asc" }, { studentId: "asc" }, { gradeId: "asc" }],
@@ -301,9 +310,9 @@ export function getAdminGrades(userId: string, requested: number, studentId?: nu
   });
 }
 
-export function getAdminAccounts(userId: string, requested: number) {
+export function getAdminAccounts(userId: string, requested: number, pageSize?: number) {
   return withUser(userId, async (tx) => {
-    const pagination = adminPage(await tx.appUser.count(), requested, 15);
+    const pagination = adminPage(await tx.appUser.count(), requested, 15, pageSize);
     const users = await tx.appUser.findMany({
       skip: pagination.skip, take: pagination.take,
       select: {

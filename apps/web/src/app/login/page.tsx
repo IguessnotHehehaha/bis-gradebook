@@ -2,11 +2,12 @@ import { prisma } from "@gradebook/db";
 import { getRateLimitInfo } from "@gradebook/shared";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import SignInCard, { SignInButton, SignInFields } from "@/components/ui/travel-connect-signin-1";
+import SignInCard, { SignInButton, SignInFields } from "@/components/ui/gradebook-sign-in";
 import { devFakeAuth } from "@/lib/env";
 import { authRateLimitKey } from "@/lib/login-rate-limit";
 import { getT } from "@/lib/i18n/server";
 import { getAuthUserId, getSessionUser } from "@/lib/session";
+import { RecoveryForm } from "./RecoveryForm";
 import { devSignIn, register, signIn, signOut } from "./actions";
 
 export default async function LoginPage({
@@ -15,12 +16,16 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string; mode?: string; status?: string }>;
 }) {
   const { error: errorCode, mode, status } = await searchParams;
+  const development = devFakeAuth();
+  if (!development && (mode === "forgot" || mode === "reset")) {
+    return <RecoveryForm reset={mode === "reset"} errorCode={errorCode} requested={status === "requested"} />;
+  }
+
   const user = await getSessionUser();
   if (user) redirect("/");
   const { t } = await getT();
   const signedInButNotSetUp = Boolean(await getAuthUserId());
 
-  const development = devFakeAuth();
   const registering = !development && mode === "register";
   const { remaining, resetAt } = getRateLimitInfo(await authRateLimitKey(
     registering ? "signup" : development ? "dev-signin" : "signin",
@@ -107,6 +112,11 @@ export default async function LoginPage({
           {t("login.register.created")}
         </p>
       )}
+      {!registering && status === "password-reset" && (
+        <p role="status" className="mb-4 rounded-lg bg-accent px-3 py-2 text-sm text-accent-foreground">
+          {t("login.recovery.success")}
+        </p>
+      )}
       <form action={registering ? register : signIn} className="grid gap-5">
         {registering && (
           <label>
@@ -121,6 +131,7 @@ export default async function LoginPage({
           hide={t("login.hidePassword")}
           registration={registering}
         />
+        {!registering && <Link href="/login?mode=forgot" className="justify-self-end font-medium underline underline-offset-2">{t("login.recovery.link")}</Link>}
         <SignInButton pendingLabel={registering ? t("login.register.pending") : pendingLabel}>
           {t(registering ? "login.register.title" : "login.title")}
         </SignInButton>
@@ -128,7 +139,7 @@ export default async function LoginPage({
       {!registering && attempts}
       <Link
         href={registering ? "/login" : "/login?mode=register"}
-        className="mt-4 w-fit text-sm font-medium text-blue-700 underline underline-offset-4 dark:text-blue-300"
+        className="auth-switch"
       >
         {t(registering ? "login.register.back" : "login.register.title")}
       </Link>

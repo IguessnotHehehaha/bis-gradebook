@@ -9,6 +9,10 @@ export function devFakeAuth(): boolean {
   return process.env.DEV_FAKE_AUTH === "true" && process.env.NODE_ENV !== "production";
 }
 
+export function devRecoveryToTerminal(): boolean {
+  return process.env.NODE_ENV === "development" && process.env.DEV_RECOVERY_TO_TERMINAL === "true";
+}
+
 export function supabaseEnv(): { url: string; key: string } {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

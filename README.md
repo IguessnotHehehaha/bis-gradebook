@@ -29,6 +29,29 @@ Open **Create account** on `/login`. The server uses `SUPABASE_SERVICE_ROLE_KEY`
 
 The login page shows the remaining attempts from the existing per-IP limiter (10 attempts per 15 minutes on each running app instance).
 
+### Password recovery in production
+
+1. In Supabase **Authentication → URL Configuration**, set **Site URL** to the public HTTPS origin of this app.
+2. In **Authentication → Email Templates → Reset password**, set the subject to `Gradebook password recovery / Восстановление пароля` and use this template:
+
+   ```html
+   <h2>Gradebook password recovery / Восстановление пароля</h2>
+   <p>Your recovery code / Ваш код восстановления:</p>
+   <p><strong>{{ .Token }}</strong></p>
+   <p><a href="{{ .SiteURL }}/login?mode=reset">Enter the code / Ввести код</a></p>
+   <p>If you did not request this, ignore this email.</p>
+   <p>Если вы не запрашивали восстановление, проигнорируйте письмо.</p>
+   ```
+
+3. Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) for delivery to student and staff addresses. Supabase's default sender is restricted to project team addresses.
+4. Deploy the application. With a test account and mailbox, open **Forgot password?**, request a code, set a new password, and sign in with it.
+
+The link opens the recovery form. The user enters the code from the email, so the flow works on a different device and survives email link scanning. The recovery session stays in the server action.
+
+### Test password recovery without email
+
+Use a test Supabase project with `SUPABASE_SERVICE_ROLE_KEY` and `DEV_FAKE_AUTH=false`. Set `DEV_RECOVERY_TO_TERMINAL=true` in `.env`, restart the development server and request a recovery code for a test account. Copy the code from the `[dev password recovery]` line in the server terminal. This option only runs in development. Production continues to use email.
+
 ## Setup B — local only, no Supabase
 
 For development without an account.
