@@ -5,8 +5,8 @@ export const ru: Record<MessageKey, string> & Record<string, string> = {
   "feature.attestations": "Аттестации по курсам",
   "feature.first": "Аттестация 1",
   "feature.second": "Аттестация 2",
-  "feature.average": "Среднее за аттестации",
-  "feature.rule": "Преподаватель вводит каждую оценку от 0 до 100. Среднее появится после выставления обеих оценок.",
+  "feature.rule": "Аттестация 1: 0–30, аттестация 2: 0–30, финальный экзамен: 0–40, бонус: 0–100. Итог не превышает 100 и появляется после выставления обеих аттестаций и экзамена.",
+  "feature.average": "Итого за курс",
   "feature.catalogue": "Запись на курсы",
   "feature.enroll": "Записаться",
   "feature.enrolled": "Вы записаны",
@@ -303,4 +303,7 @@ export const ru: Record<MessageKey, string> & Record<string, string> = {
   "profile.save": "Сохранить профиль",
   "profile.saved": "Профиль студента сохранён.",
   "profile.invalid": "Проверьте поля профиля и повторите попытку.",
+  "feature.final": "Финальный экзамен",
+  "feature.bonus": "Бонус",
+  "feature.total": "Итого за курс",
 };

@@ -3,8 +3,8 @@ export const en = {
   "feature.attestations": "Course attestations",
   "feature.first": "Attestation 1",
   "feature.second": "Attestation 2",
-  "feature.average": "Attestation average",
-  "feature.rule": "The teacher enters each score from 0 to 100. The average appears when both scores are entered.",
+  "feature.rule": "Attestation 1: 0–30, Attestation 2: 0–30, Final: 0–40, Bonus: 0–100. Course total is capped at 100 and appears after both attestations and the final are entered.",
+  "feature.average": "Course total",
   "feature.catalogue": "Course registration",
   "feature.enroll": "Enroll",
   "feature.enrolled": "Enrolled",
@@ -292,6 +292,9 @@ export const en = {
   "profile.save": "Save profile",
   "profile.saved": "Student profile saved.",
   "profile.invalid": "Check the profile fields and try again.",
+  "feature.final": "Final",
+  "feature.bonus": "Bonus",
+  "feature.total": "Course total",
 } as const;
 
 export type MessageKey = keyof typeof en;
