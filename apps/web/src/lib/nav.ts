@@ -16,6 +16,7 @@ export interface NavItem {
  * attestation) is one new entry here plus its translations.
  */
 export const NAV_ITEMS: readonly NavItem[] = [
+  { href: "/student/profile", label: "nav.profile", description: "home.profile.desc", roles: ["student"] },
   { href: "/student", label: "nav.grades", description: "home.grades.desc", roles: ["student"] },
   { href: "/student/enrollment", label: "nav.enrollment", description: "home.enrollment.desc", roles: ["student"] },
   { href: "/student/attestations", label: "nav.attestations", description: "home.attestations.desc", roles: ["student"] },

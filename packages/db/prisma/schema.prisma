@@ -56,6 +56,12 @@ model Student {
   fullName  String @map("full_name")
   email     String @unique
   groupId   Int    @map("group_id")
+  photoUrl String? @map("photo_url")
+  phone String?
+  address String?
+  dateOfBirth DateTime? @map("date_of_birth") @db.Date
+  emergencyContact String? @map("emergency_contact")
+  notes String?
   group     StudentGroup @relation(fields: [groupId], references: [groupId])
 
   user        AppUser?

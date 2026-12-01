@@ -140,7 +140,7 @@ async function StudentsView({ userId, params, page }: { userId: string; params: 
                 <tr key={student.studentId}>
                   <td className="muted hidden sm:table-cell">{student.studentId}</td>
                   <th scope="row">
-                    {student.fullName}
+                    <Link href={`/admin/students/${student.studentId}`} prefetch={false}>{student.fullName}</Link>
                     <span className="block break-all text-xs font-normal sm:hidden">{student.email}</span>
                   </th>
                   <td className="muted hidden sm:table-cell">{student.email}</td>

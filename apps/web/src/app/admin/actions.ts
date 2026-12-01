@@ -1,6 +1,6 @@
 "use server";
 import { randomUUID } from "node:crypto";
-import { createManagedCourse, createManagedStudent, createManagedTeacher, deleteManagedUser, enrollStudent } from "@gradebook/db";
+import { createManagedCourse, createManagedStudent, createManagedTeacher, deleteManagedUser, enrollStudent, updateManagedStudentProfile } from "@gradebook/db";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
@@ -128,4 +128,36 @@ export async function enrollAction(formData: FormData) {
   const res = await enrollStudent(user.id, studentId, courseId);
   revalidatePath("/admin");
   redirect(`/admin?view=courses&status=${res.ok ? "enrolled" : res.error.includes("already") ? "already" : "failed"}`);
+}
+
+export async function updateStudentProfileAction(formData: FormData) {
+  const user = await requireAdmin();
+  const studentId = Number(formData.get("studentId"));
+  if (!Number.isInteger(studentId) || studentId < 1) redirect("/admin?view=students&status=invalid");
+  const get = (key: string, max: number) => {
+    const value = required(formData, key);
+    if (value.length > max) throw new Error("invalid");
+    return value || null;
+  };
+  try {
+    const rawUrl = get("photoUrl", 2048);
+    let photoUrl: string | null = null;
+    if (rawUrl) {
+      const url = new URL(rawUrl);
+      if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("invalid");
+      photoUrl = url.toString();
+    }
+    const rawDate = required(formData, "dateOfBirth");
+    const dateOfBirth = rawDate ? new Date(`${rawDate}T00:00:00.000Z`) : null;
+    if (dateOfBirth && (!Number.isFinite(dateOfBirth.getTime()) || dateOfBirth.toISOString().slice(0, 10) !== rawDate)) throw new Error("invalid");
+    await updateManagedStudentProfile(user.id, studentId, {
+      photoUrl, phone: get("phone", 40), address: get("address", 500), dateOfBirth,
+      emergencyContact: get("emergencyContact", 200), notes: get("notes", 2000),
+    });
+  } catch {
+    redirect(`/admin/students/${studentId}?status=invalid`);
+  }
+  revalidatePath("/admin");
+  revalidatePath(`/admin/students/${studentId}`);
+  redirect(`/admin/students/${studentId}?status=saved`);
 }

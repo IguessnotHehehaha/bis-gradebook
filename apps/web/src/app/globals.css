@@ -127,10 +127,10 @@ td.num.low { font-weight: 600; }
 .hint { color: var(--muted-ink); font-size: 0.9rem; }
 
 label { display: flex; flex-direction: column; gap: 0.3rem; font-weight: 600; font-size: 0.9rem; }
-input, select {
+input, select, textarea {
   font: inherit; padding: 0.55rem 0.7rem; border: 1px solid var(--input-line); border-radius: 8px; background: var(--input-bg); color: var(--ink);
 }
-input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
 button { font: inherit; cursor: pointer; }
 button.primary { background: var(--btn); color: var(--on-btn); border: 0; border-radius: 8px; padding: 0.6rem 1.1rem; font-weight: 600; }
 button.primary:hover { background: var(--btn-hover); }

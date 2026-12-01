@@ -32,6 +32,7 @@ export const ru: Record<MessageKey, string> & Record<string, string> = {
   "nav.courses": "Мои курсы",
   "nav.admin": "Администрирование",
   "nav.signOut": "Выйти",
+  "nav.profile": "Мой профиль",
 
   "role.student": "студент",
   "role.teacher": "преподаватель",
@@ -53,6 +54,7 @@ export const ru: Record<MessageKey, string> & Record<string, string> = {
   "home.enrollment.desc": "Просмотрите доступные курсы и запишитесь.",
   "home.attestations.desc": "Две аттестации и их среднее по каждому курсу.",
   "home.grades.desc": "Ваши результаты по каждому курсу с графиком.",
+  "home.profile.desc": "Просмотр и обновление контактных данных и фотографии профиля.",
   "home.courses.desc": "Откройте журнал курса и выставляйте оценки.",
   "home.admin.desc": "Управление людьми, курсами и зачислениями.",
 
@@ -289,4 +291,16 @@ export const ru: Record<MessageKey, string> & Record<string, string> = {
   "err.notEnrolledInCourse": "Этот студент не зачислен на курс.",
   "err.gradeSaveFailed": "Не удалось сохранить оценку. Повторите попытку.",
   "err.generic": "Что-то пошло не так. Повторите попытку.",
+  "profile.title": "Профиль студента",
+  "profile.editTitle": "Ваши данные",
+  "profile.identityManaged": "Имя, адрес электронной почты и группа задаются школой. Для исправления обратитесь к администратору.",
+  "profile.photoUrl": "Ссылка на фото",
+  "profile.phone": "Телефон",
+  "profile.address": "Адрес",
+  "profile.dateOfBirth": "Дата рождения",
+  "profile.emergencyContact": "Контакт для экстренной связи",
+  "profile.notes": "Дополнительные заметки",
+  "profile.save": "Сохранить профиль",
+  "profile.saved": "Профиль студента сохранён.",
+  "profile.invalid": "Проверьте поля профиля и повторите попытку.",
 };

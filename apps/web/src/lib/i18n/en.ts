@@ -30,6 +30,7 @@ export const en = {
   "nav.courses": "My courses",
   "nav.admin": "Administration",
   "nav.signOut": "Sign out",
+  "nav.profile": "My profile",
 
   "role.student": "student",
   "role.teacher": "teacher",
@@ -49,6 +50,7 @@ export const en = {
   "home.subtitle": "Choose where you want to go.",
   "home.open": "Open →",
   "home.grades.desc": "Your results in every course, with a chart for each one.",
+  "home.profile.desc": "View and update your contact details and profile photo.",
   "home.enrollment.desc": "Browse available courses and enroll.",
   "home.attestations.desc": "Your two attestation scores and their average for each course.",
   "home.courses.desc": "Open a course gradebook and enter scores.",
@@ -278,6 +280,18 @@ export const en = {
   "err.notEnrolledInCourse": "This student is not enrolled in the course.",
   "err.gradeSaveFailed": "Could not save the grade. Please try again.",
   "err.generic": "Something went wrong. Please try again.",
+  "profile.title": "Student profile",
+  "profile.editTitle": "Your details",
+  "profile.identityManaged": "Your name, email and group are managed by the school. Contact an administrator to correct them.",
+  "profile.photoUrl": "Photo URL",
+  "profile.phone": "Phone",
+  "profile.address": "Address",
+  "profile.dateOfBirth": "Date of birth",
+  "profile.emergencyContact": "Emergency contact",
+  "profile.notes": "Additional notes",
+  "profile.save": "Save profile",
+  "profile.saved": "Student profile saved.",
+  "profile.invalid": "Check the profile fields and try again.",
 } as const;
 
 export type MessageKey = keyof typeof en;
