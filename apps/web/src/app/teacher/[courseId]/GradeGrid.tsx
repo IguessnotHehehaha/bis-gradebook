@@ -2,6 +2,7 @@
 
 import { PASS_MARK, average, isLow } from "@gradebook/shared/scoring";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useToast } from "@/components/Toaster";
 import { useT } from "@/lib/i18n/client";
 import { createAssessmentAction, saveScoreAction } from "../actions";
 
@@ -26,6 +27,7 @@ const ScoreCell = memo(function ScoreCell(props: {
 }) {
   const { courseId, studentId, assessment, value, row, col, onSaved } = props;
   const { t } = useT();
+  const toast = useToast();
   const shown = value === undefined ? "" : String(value);
   const [text, setText] = useState(shown);
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -52,12 +54,15 @@ const ScoreCell = memo(function ScoreCell(props: {
       if (!res.ok) {
         setMessage(res.error);
         setStatus("error");
+        toast.error(res.error);
         return;
       }
       setText(String(res.score));
       onSaved(studentId, assessment, res.score);
       setStatus("saved");
+      toast.success(t("toast.scoreSaved"));
     } catch {
+      toast.error(t("grid.error.saveFailed"));
       setMessage(t("grid.error.saveFailed"));
       setStatus("error");
     } finally {
@@ -110,6 +115,7 @@ const ScoreCell = memo(function ScoreCell(props: {
 
 export function GradeGrid({ courseId, students, assessments, scores: initial }: Props) {
   const { t } = useT();
+  const toast = useToast();
   const [scores, setScores] = useState(initial);
   const [extra, setExtra] = useState<string[]>([]);
   const [adding, setAdding] = useState(false);
@@ -176,10 +182,12 @@ export function GradeGrid({ courseId, students, assessments, scores: initial }: 
     setAdding(true);
     try {
       const result = await createAssessmentAction(courseId, name);
-      if (!result.ok) { setFormError(result.error); return; }
+      if (!result.ok) { setFormError(result.error); toast.error(result.error); return; }
       setExtra((previous) => [...previous, name]);
+      toast.success(t("toast.assessmentAdded", { name }));
     } catch {
       setFormError(t("grid.error.saveFailed"));
+      toast.error(t("grid.error.saveFailed"));
       return;
     } finally { setAdding(false); }
     setNewName("");

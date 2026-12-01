@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { signOut } from "./login/actions";
 import { NavLinks } from "@/components/NavLinks";
 import { PreferenceControls } from "@/components/PreferenceControls";
+import { StatusToast, ToastProvider } from "@/components/Toaster";
 import { I18nProvider } from "@/lib/i18n/client";
 import { getT } from "@/lib/i18n/server";
 import { navItemsFor } from "@/lib/nav";
@@ -36,6 +38,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale} data-theme={theme} className={theme === "dark" ? "dark" : undefined}>
       <body>
         <I18nProvider locale={locale}>
+          <ToastProvider>
+          <Suspense fallback={null}><StatusToast /></Suspense>
           <header className="topbar">
             <Link href={user ? "/" : "/login"} className="brand">
               {t("app.name")}
@@ -56,6 +60,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           </header>
           {children}
+          </ToastProvider>
         </I18nProvider>
       </body>
     </html>

@@ -1,39 +1,41 @@
-import { getAttestations, getGradebook } from "@gradebook/db";
+import { getAttestations } from "@gradebook/db";
+import { PASS_MARK, average, isLow } from "@gradebook/shared/scoring";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { getT } from "@/lib/i18n/server";
-import { requireRole } from "@/lib/session";
-import { AttestationGrid } from "./AttestationGrid";
-import { GradeGrid } from "./GradeGrid";
+import { CourseHeader } from "./CourseHeader";
+import { loadCourse } from "./course-data";
 
-export default async function GradebookPage({ params }: { params: Promise<{ courseId: string }> }) {
-  const user = await requireRole("teacher");
-  const { t, plural } = await getT();
+export default async function CourseOverviewPage({ params }: { params: Promise<{ courseId: string }> }) {
   const { courseId } = await params;
-  const id = Number(courseId);
-  if (!Number.isInteger(id)) notFound();
-
-  // The database only returns the course if this teacher teaches it.
-  const book = await getGradebook(user.id, id);
-  if (!book) notFound();
+  const { user, id, book } = await loadCourse(courseId);
+  const { t, plural } = await getT();
   const attestations = await getAttestations(user.id, id);
+
+  const scores = Object.values(book.scores);
+  const lowCount = scores.filter(isLow).length;
+  const complete = attestations.filter((a) => a.first !== null && a.second !== null).length;
 
   return (
     <main className="page stack">
-      <div>
-        <p className="crumb">
-          <Link href="/teacher">{t("teacher.back")}</Link>
-        </p>
-        <h1>{book.course.courseName}</h1>
-        <p className="muted">{book.course.semester} · {plural("count.enrolled", book.students.length)}</p>
+      <CourseHeader courseId={id} name={book.course.courseName} semester={book.course.semester} enrolled={book.students.length} />
+      <div className="tiles">
+        <div className="card tile"><p className="big">{book.students.length}</p><p className="muted">{t("grid.tile.students")}</p></div>
+        <div className="card tile"><p className="big">{book.assessments.length}</p><p className="muted">{t("grid.tile.assessments")}</p></div>
+        <div className="card tile"><p className="big">{average(scores) ?? t("common.none")}</p><p className="muted">{t("grid.tile.average")}</p></div>
+        <div className="card tile"><p className={"big" + (lowCount ? " low" : "")}>{lowCount}</p><p className="muted">{t("grid.tile.below", { mark: PASS_MARK })}</p></div>
       </div>
-      <AttestationGrid courseId={id} students={book.students} initial={attestations} />
-      <GradeGrid
-        courseId={book.course.courseId}
-        students={book.students}
-        assessments={book.assessments}
-        scores={book.scores}
-      />
+      <div className="cards">
+        <Link href={`/teacher/${id}/grades`} className="card course-card">
+          <h2>{t("course.tab.grades")}</h2>
+          <p className="muted">{t("course.grades.desc", { count: plural("count.grade", scores.length) })}</p>
+          <p className="open-link">{t("course.open")}</p>
+        </Link>
+        <Link href={`/teacher/${id}/attestations`} className="card course-card">
+          <h2>{t("course.tab.attestations")}</h2>
+          <p className="muted">{t("course.attestations.desc", { done: complete, total: book.students.length })}</p>
+          <p className="open-link">{t("course.open")}</p>
+        </Link>
+      </div>
     </main>
   );
 }
