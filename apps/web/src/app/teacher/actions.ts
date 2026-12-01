@@ -137,6 +137,7 @@ export async function saveAttestationAction(input: {
   }
 
   revalidatePath(`/teacher/${parsed.data.courseId}`);
+  revalidatePath(`/teacher/${parsed.data.courseId}/attestations`);
   revalidatePath("/student");
 
   return {
